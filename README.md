@@ -1,0 +1,83 @@
+# QuickSwitch
+
+Switch windows and launch apps from the keyboard in Omarchy. Matching windows always come first, even if the query exactly matches the name of another app. Type `chr` and press Enter to focus Chrome when it is the first match.
+
+![Two Chrome windows listed above Chromium and Chr](preview.png)
+
+The preview shows sample windows with the Starship theme. QuickSwitch searches the window titles Hyprland exposes. It cannot search background tabs inside a browser window.
+
+## Requirements
+
+- Omarchy with Quickshell, the menu plugin API and Hyprland Lua bindings. Tested on Omarchy 4.6.1.
+- Git to install. The optional original-name lookup uses Bash, find, awk and head.
+- Python 3 and hyprctl for the optional shortcut helper.
+
+## Install
+
+Omarchy runs plugins with your desktop permissions. Review the code before enabling it.
+
+```sh
+omarchy plugin add https://github.com/Govindggupta/quickSwitch.git --enable
+omarchy-shell quickswitch toggle
+```
+
+If you installed the early local build with ID `quickswitch`, disable it first with `omarchy plugin disable quickswitch`. Both builds use the same shortcut, preferences and usage history. Enable only one at a time.
+
+## Set up keyboard shortcuts
+
+Preview the optional change, then run the second command to apply it.
+
+```sh
+bash ~/.config/omarchy/plugins/io.github.govindggupta.quickswitch/scripts/setup-bindings.sh --dry-run
+bash ~/.config/omarchy/plugins/io.github.govindggupta.quickswitch/scripts/setup-bindings.sh
+```
+
+The helper saves a backup next to `~/.config/hypr/bindings.lua`. It binds **Super+Space** to QuickSwitch and **Super+Alt+W** to the Omarchy menu. Run `hyprctl reload` if changes do not apply automatically. Custom installations can bind `hl.dsp.global("quickswitch:toggle")` directly.
+
+## Use QuickSwitch
+
+| Key | Action |
+| --- | --- |
+| Enter or Ctrl+J | Focus the window or activate the selected item |
+| Shift+Enter | Bring the window to this workspace |
+| Ctrl+Enter | Request another instance and keep QuickSwitch open when possible |
+| Up, Down, Tab, Shift+Tab, Ctrl+N, Ctrl+P | Move through results |
+| Ctrl+W | Toggle the current workspace filter for this search |
+| Ctrl+H | Delete the previous character |
+| Ctrl+, | Open preferences |
+| Esc | Cancel confirmation or close |
+| Number keys or F1 through F12 | Activate a row when direct selection is enabled |
+
+Press Enter immediately after opening to return to the previous window if one is available. Type several words to narrow the list. Search with `gh omarchy` or `ddg quickshell` to open a web query in the default browser. Only activating the web result sends the query to the browser.
+
+## Configure
+
+The graphical controls and these commands share `~/.config/omarchy/quickswitch.json`. Omarchy controls theme colours and can disable motion globally.
+
+```sh
+omarchy-shell quickswitch openSettings
+omarchy-shell quickswitch openSettingsPage animations
+omarchy-shell quickswitch setAnimations off
+omarchy-shell quickswitch setAnimations minimal
+omarchy-shell quickswitch setFuzzy true
+omarchy-shell quickswitch setFuzzy false
+```
+
+Page names are `general`, `appearance`, `behavior`, `web`, and `shortcuts`. Strict matching is the default. Usage counts by desktop ID live in `~/.local/state/omarchy/quickswitch-stats.json`. QuickSwitch does not save queries or window titles.
+
+## Remove
+
+If you used the shortcut helper, restore your bindings before removing the plugin.
+
+```sh
+bash ~/.config/omarchy/plugins/io.github.govindggupta.quickswitch/scripts/restore-bindings.sh
+omarchy plugin remove io.github.govindggupta.quickswitch
+```
+
+Your preferences and usage history remain in the two files listed above.
+
+## License and credits
+
+QuickSwitch is available under the [MIT License](LICENSE).
+
+[Daniel Landau’s GNOME Switcher](https://github.com/daniellandau/switcher) (GPLv3 or later) inspired the launcher and its keyboard controls. [OmaDock](https://github.com/thepathless/omadock) inspired the settings layout.
