@@ -96,8 +96,9 @@ Item {
       const key = top.wayland.appId || top.lastIpcObject?.class || ""
       const entry = DesktopEntries.heuristicLookup(key)
       const app = applications.lookup[entry?.id || key] || applications.lookup[key] || applications.aliases[key]
+      // Omarchy assigns each monitor a block of ten Hyprland workspace IDs.
       const prefix = options.workspaceNumbers && !minimized
-        ? Commons.I18n.formatNumber(top.workspace.id) + ": " : ""
+        ? Commons.I18n.formatNumber((top.workspace.id - 1) % 10 + 1) + ": " : ""
       const name = app?.label || entry?.name || key
       const title = String(top.title || "").replace(/[\r\n\t]/g, " ").slice(0, 512)
       const order = recent.indexOf(top.address)
