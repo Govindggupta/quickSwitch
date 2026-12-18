@@ -1,0 +1,113 @@
+QuickSwitch — requested changes
+===============================
+
+Original request
+----------------
+
+1.✅in the launcher when i've turned on the show workspace number then it shows itt with extra one ahead of it , like if i open a applicatin in 9th workspace then it shows 19 not 9
+2. in this the default settings which we've kept for the switcher size and all is too much we needto change it to this : 50  width , 20 text , 22 icons .
+3. when i do the animation from minimal to off then what happens is that it still shows the animation which i dont' think so is the good thing instead it shoudl completely turn of the animation when select the animation off in quickswitch setting , for omarchy setting animation off , it already turns off ,which is correct behaviour .
+
+4. we need to show the things like theme , background , and some of the essential things which i think people would require to have there .
+5. theme stills needs to be corrected , current one , also works , but can be changed to better
+6. the alignment of the things is not looking good , and is looking very clustered , like one thing after the other anc can't distinguish between what shows what , like which number is for click , what is for workspace , what is name , what is windows name and all , need to  be corrected
+
+7. for the web search we're arent' showing it's icon which needs to be addeed
+8. the favicon for lock , shutdown , sleep and alll is taking wrong color should be contrast than the background ,, so that it's visible
+9. for the web search we need to remove the other application search so that we can write the number as well over there and it doesn't get activated by number
+10. inn the web search we can keep it like it is in zen , in which when you type on the short hand then it goes to it ,( as of now i am not able to explain this can be skip for later ).
+11. when there is not application then should the application on the basis of most opened kinda , so that they can open it very quickly there most opened one .
+12. the new keybinding for the omarchy menu is not that great shortcut , neeed to improve that as well .   
+13. add some of the setting from the omarchy menu in the switcher
+14. The current position is too top high , get it little below & add a option for either in the middle of the screen of in the top middle ( only 2 optiions)  
+15. Need to add shortcut selection: primary and secondary for the quick switch.
+16. When I add a new window with Control Enter, then Quick Switch should be removed, but it isn't getting removed, so add that as well.
+17. Need to add transparency or glass morphism, such kind of theme, into this as well.
+
+My understanding, in proposed priority order
+--------------------------------------------
+
+Fix accidental actions and misleading information first. Then improve the
+layout and theme before adding new shortcuts. Numbers in brackets refer to
+the original request above.
+
+High priority — input and display bugs
+
+1. Keep numbers in web queries [#9]
+   Once an enabled provider keyword is followed by a space, show only that
+   provider's search result. Let digits go into the query even when number
+   shortcuts are enabled. Typing "gh 2026" must leave all four digits in the
+   field and open nothing until the user submits. Removing the prefix should
+   restore normal search and shortcuts.
+
+2. Show the correct workspace number [#1]
+   Check whether the result shortcut and workspace number run together or
+   the wrong workspace ID is being displayed. For the first result on
+   workspace 9, the shortcut should read "1" and the workspace should read
+   "WS 9". They must never look like "19". Check with shortcuts on and off
+   and with a real two-digit workspace.
+
+3. Respect the animation switch [#3]
+   When QuickSwitch animations are Off, opening, closing and navigating the
+   launcher should be immediate, even with Omarchy animations enabled.
+   Minimal motion should run only when both settings allow it. Check the
+   launcher and preferences for remaining fades, slides or selection effects.
+
+4. Make system action icons readable [#8]
+   Give Lock, Sleep, Hibernate, Log out, Restart and Shut down icons enough
+   contrast against both selected and unselected rows. Check light and dark
+   Omarchy themes, including the confirmation view where applicable.
+
+Next — layout and appearance
+
+5. Set smaller defaults [#2]
+   Change launcher width from 80% to 50% of the screen, text from 32 px to
+   20 px and icons from 32 px to 22 px. Use these values for new or missing
+   settings and preserve sizes that users explicitly saved.
+
+6. is done 
+   Separate the parts of each result [#6]
+   Put the activation key, app icon, app name, window title and workspace
+   in distinct, aligned areas. Give the app name more emphasis than the title.
+   Keep the shortcut and workspace legible when a long title is shortened.
+   Example at the new default width
+
+       [1]   (icon)   Google Chrome     Inbox — Work              WS 9
+       [2]   (icon)   Terminal          Project files             WS 2
+       [3]   (icon)   Calculator
+
+   Hide the shortcut or workspace when disabled. An app without an open
+   window should have no window title or workspace label.
+
+7. Refine the active theme [#5]
+   Continue using the current Omarchy palette. Make the selected row, matched
+   letters, secondary text and workspace labels easy to tell apart. Check
+   both light and dark themes and switch themes with QuickSwitch running.
+
+8. Show an icon for web search [#7]
+   Show a recognizable provider icon where available and a visible search
+   or globe fallback for custom providers. Use the same icon column as apps
+   and respect the setting that hides all icons.
+
+Then — faster access to apps and Omarchy settings
+
+9. Prioritize frequently launched apps when idle [#11]
+   I interpret "when there is not application" as opening QuickSwitch with
+   an empty query and no eligible windows. Show apps in descending order of
+   launch frequency. QuickSwitch already tracks launches made through it.
+   Verify that ordering first. With no history, keep a stable app list.
+   When windows exist, show them first and fill remaining slots with frequent
+   apps. An unmatched typed query should still show no matches.
+
+10. Add searchable Omarchy actions [#4]
+    Start with Theme and Background. Searching for "theme", "background" or
+    "wallpaper" should open the relevant Omarchy picker on activation.
+    Suggested additions include display, audio and Bluetooth settings.
+    Check existing actions for duplicates and keep matching windows first.
+
+Deferred — interaction to define later
+
+11. Explore Zen-style provider shortcuts [#10]
+    A possible interaction is to type a shorthand and see it turn into a
+    provider label, then enter the query. Decide later how to enter, edit
+    and leave that mode. The numeric input fix in #9 can ship independently.
