@@ -230,13 +230,6 @@ PanelWindow {
           }
           Row {
             anchors.verticalCenter: parent.verticalCenter
-            Text {
-              visible: result.modelData.type === "window" && panel.prefs.workspaceNumbers && !result.modelData.minimized
-              textFormat: Text.PlainText
-              text: panel.translations.t("workspaceShort") + " "
-              color: result.ink
-              font: input.font
-            }
             Repeater {
               model: Search.spans(result.modelData.label, panel.controller.query, panel.prefs.fuzzy)
               delegate: Text {
