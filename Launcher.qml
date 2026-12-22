@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
+import QtQuick.Shapes
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Wayland
@@ -213,7 +214,34 @@ PanelWindow {
             asynchronous: true
             sourceSize.width: panel.prefs.iconSize
             sourceSize.height: panel.prefs.iconSize
-            source: panel.library && visible ? panel.library.iconSource(result.modelData.icon) : ""
+            readonly property bool systemIcon: result.modelData.type === "system"
+            source: panel.library && visible && !systemIcon ? panel.library.iconSource(result.modelData.icon) : ""
+
+            Loader {
+              anchors.fill: parent
+              active: parent.visible && parent.systemIcon
+              sourceComponent: Shape {
+                ShapePath {
+                  strokeColor: "white"
+                  strokeWidth: 2
+                  fillColor: "transparent"
+                  capStyle: ShapePath.RoundCap
+                  joinStyle: ShapePath.RoundJoin
+                  scale: Qt.size(panel.prefs.iconSize / 24, panel.prefs.iconSize / 24)
+                  PathSvg {
+                    path: ({
+                      "preferences-system": "M3 7H13 M19 7H21 M3 17H5 M11 17H21 M13 7a3 3 0 1 0 6 0a3 3 0 1 0 -6 0 M5 17a3 3 0 1 0 6 0a3 3 0 1 0 -6 0",
+                      "system-lock-screen": "M7 10V7a5 5 0 0 1 10 0V10 M6 10H18Q20 10 20 12V19Q20 21 18 21H6Q4 21 4 19V12Q4 10 6 10Z M12 15V17",
+                      "system-suspend": "M20.5 14A9 9 0 0 1 10 3.5A9 9 0 1 0 20.5 14Z M15 4H20L15 9H20",
+                      "system-hibernate": "M12 2V22 M9 4L12 7L15 4 M9 20L12 17L15 20 M3 7L21 17 M3 17L21 7 M3 10L7 9L6 5 M18 19L17 15L21 14 M3 14L7 15L6 19 M18 5L17 9L21 10",
+                      "system-log-out": "M10 3H5Q3 3 3 5V19Q3 21 5 21H10 M9 12H21 M16 7L21 12L16 17",
+                      "system-reboot": "M20 4V10H14 M20 10A8.5 8.5 0 1 0 20 15",
+                      "system-shutdown": "M12 3V11 M7 5.5A8.5 8.5 0 1 0 17 5.5"
+                    })[result.modelData.icon] || ""
+                  }
+                }
+              }
+            }
           }
           Text {
             visible: panel.prefs.directKeys !== "off"
