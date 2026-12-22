@@ -63,6 +63,16 @@ omarchy-shell quickswitch setFuzzy false
 
 Page names are `general`, `appearance`, `behavior`, `web`, and `shortcuts`. Strict matching is the default. Usage counts by desktop ID live in `~/.local/state/omarchy/quickswitch-stats.json`. QuickSwitch does not save queries or window titles.
 
+## Reload local changes
+
+After editing QuickSwitch, run this command from the project root in your Omarchy session.
+
+```sh
+./scripts/reload.sh
+```
+
+The script checks the QML with Qt 6, copies changed runtime files to the enabled QuickSwitch installation, and restarts the Omarchy shell. The bar briefly disappears. The script verifies that QuickSwitch registers its shortcut again. It keeps the installed manifest, preferences, and keybindings.
+
 ## Remove
 
 If you used the shortcut helper, restore your bindings before removing the plugin.

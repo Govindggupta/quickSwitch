@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQuick.Layouts
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Wayland
@@ -16,8 +17,12 @@ PanelWindow {
   required property bool configError
   readonly property var prefs: controller.options
   readonly property var colors: Commons.Color.menu
+  readonly property color accent: Commons.Color.accent
+  readonly property color accentText: "white"
+  readonly property color divider: Commons.Util.alpha(colors.text, 0.26)
   readonly property int pad: Math.max(6, Math.round(prefs.fontSize * 0.4))
-  readonly property int rowHeight: Math.max(prefs.iconSize, metrics.height) + 2 * pad
+  readonly property int rowHeight: Math.ceil(Math.max(prefs.iconSize, metrics.height) + 2.5 * pad)
+  readonly property int keyWidth: Math.max(2 * prefs.fontSize, Math.ceil(metrics.advanceWidth("F12")))
   readonly property int spacing: Commons.Style.space(2)
   readonly property int total: controller.visibleRows.length
   property bool mapped: false
@@ -99,15 +104,16 @@ PanelWindow {
     onClicked: panel.controller.close()
   }
 
-  BorderSurface {
+  Rectangle {
     id: card
     width: Math.round(panel.width * panel.prefs.widthPercent / 100)
     anchors.horizontalCenter: parent.horizontalCenter
     y: Math.min(Commons.Style.space(100), Math.round(panel.height * 0.12))
     height: results.y + results.height + panel.spacing
     color: panel.colors.background
-    radius: Commons.Style.cornerRadius
-    borderSpec: Commons.Border.surfaceSpec("menu", "border", panel.colors.border, panel.spacing)
+    radius: Math.max(panel.pad, Commons.Style.cornerRadius)
+    border.color: Commons.Util.alpha(panel.accent,0.6)
+    border.width: 2
     LayoutMirroring.enabled: Commons.I18n.rightToLeft
     LayoutMirroring.childrenInherit: true
 
@@ -117,21 +123,22 @@ PanelWindow {
       x: panel.pad + panel.spacing
       y: x
       width: parent.width - 2 * x
-      height: metrics.height + panel.pad
+      height: metrics.height + 2 * panel.pad
       color: panel.colors.selectedBackground
-      radius: Math.min(card.radius, height / 2)
-      border.color: panel.colors.selectedText
-      border.width: 1
+      radius: height / 2
+      border.color: panel.accent
+      border.width: panel.spacing
 
       TextInput {
         id: input
         anchors.fill: parent
-        anchors.leftMargin: panel.pad
-        anchors.rightMargin: panel.pad
+        anchors.leftMargin: panel.pad * 1.5
+        anchors.rightMargin: panel.pad * 1.5
+        Accessible.name: panel.translations.t("search")
         verticalAlignment: TextInput.AlignVCenter
         color: panel.colors.text
-        selectionColor: panel.colors.selectedText
-        selectedTextColor: panel.colors.background
+        selectionColor: panel.accent
+        selectedTextColor: panel.accentText
         font.family: Commons.Style.font.menuFamily
         font.pixelSize: panel.prefs.fontSize
         font.bold: true
@@ -146,9 +153,9 @@ PanelWindow {
       Text {
         anchors.fill: input
         textFormat: Text.PlainText
-        visible: !input.text && !input.inputMethodComposing
-        text: panel.translations.t(panel.configError ? "configurationError" : "search")
-        color: panel.configError ? Commons.Color.urgent : Commons.Util.alpha(panel.colors.text, 0.52)
+        visible: panel.configError && !input.text && !input.inputMethodComposing
+        text: panel.translations.t("configurationError")
+        color: Commons.Color.urgent
         verticalAlignment: Text.AlignVCenter
         font: input.font
         elide: Text.ElideRight
@@ -182,54 +189,69 @@ PanelWindow {
         required property var modelData
         required property int index
         readonly property bool selected: panel.controller.cursor === index
-        readonly property color ink: selected ? panel.colors.selectedText : panel.colors.text
+        readonly property color ink: selected ? panel.accentText : panel.colors.text
         width: results.width
         height: panel.rowHeight
-        color: selected ? panel.colors.selectedBackground :
-               pointer.containsMouse ? Commons.Util.alpha(panel.colors.text, 0.05) : "transparent"
-        border.color: selected ? panel.colors.selectedBorder : "transparent"
+        bottomLeftRadius: index === panel.total - 1 ? card.radius - panel.spacing : 0
+        bottomRightRadius: bottomLeftRadius
+        color: selected ? Commons.Util.alpha(panel.accent, 0.6):
+               pointer.containsMouse ? Commons.Util.alpha(panel.colors.text, 0.2) : "transparent"
         Rectangle {
           width: parent.width
           height: 1
-          color: Commons.Util.alpha(panel.colors.text, 0.16)
+          color: panel.divider
         }
-        Row {
-          anchors.verticalCenter: parent.verticalCenter
-          x: panel.pad
-          spacing: panel.pad
+        RowLayout {
+          anchors.fill: parent
+          anchors.leftMargin: panel.pad
+          anchors.rightMargin: panel.pad * 2
+          spacing: panel.pad * 1.5
           Image {
             visible: panel.prefs.iconSize > 0
-            width: panel.prefs.iconSize
-            height: width
-            anchors.verticalCenter: parent.verticalCenter
+            Layout.preferredWidth: panel.prefs.iconSize
+            Layout.preferredHeight: panel.prefs.iconSize
             asynchronous: true
-            sourceSize.width: width
-            sourceSize.height: width
+            sourceSize.width: panel.prefs.iconSize
+            sourceSize.height: panel.prefs.iconSize
             source: panel.library && visible ? panel.library.iconSource(result.modelData.icon) : ""
           }
           Text {
+            visible: panel.prefs.directKeys !== "off"
+            Layout.preferredWidth: panel.keyWidth
+            horizontalAlignment: Text.AlignHCenter
             textFormat: Text.PlainText
             text: panel.shortcut(result.index)
-            visible: !!text
             color: result.ink
             font: input.font
-            anchors.verticalCenter: parent.verticalCenter
           }
           Row {
-            anchors.verticalCenter: parent.verticalCenter
+            id: label
+            Layout.fillWidth: true
+            Layout.minimumWidth: 0
+            clip: true
+            readonly property string text: metrics.elidedText(result.modelData.label, Qt.ElideRight, width)
             Repeater {
-              model: Search.spans(result.modelData.label, panel.controller.query, panel.prefs.fuzzy)
+              model: Search.spans(label.text, panel.controller.query, panel.prefs.fuzzy)
               delegate: Text {
                 required property var modelData
                 textFormat: Text.PlainText
                 text: modelData.text
-                color: modelData.match ? panel.colors.selectedText : result.ink
+                color: modelData.match && !result.selected ? panel.colors.selectedText : result.ink
                 font.family: input.font.family
                 font.pixelSize: input.font.pixelSize
                 font.bold: true
                 font.underline: modelData.match
               }
             }
+          }
+          Text {
+            textFormat: Text.PlainText
+            text: result.modelData.workspace || ""
+            visible: !!text
+            Layout.preferredWidth: Math.ceil(metrics.advanceWidth("10"))
+            horizontalAlignment: Text.AlignRight
+            color: result.ink
+            font: input.font
           }
         }
         MouseArea {
