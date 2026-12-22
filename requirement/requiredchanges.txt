@@ -5,7 +5,7 @@ Original request
 ----------------
 
 1.✅in the launcher when i've turned on the show workspace number then it shows itt with extra one ahead of it , like if i open a applicatin in 9th workspace then it shows 19 not 9
-2. in this the default settings which we've kept for the switcher size and all is too much we needto change it to this : 50  width , 20 text , 22 icons .
+2.✅in this the default settings which we've kept for the switcher size and all is too much we needto change it to this : 50  width , 20 text , 22 icons .
 3. when i do the animation from minimal to off then what happens is that it still shows the animation which i dont' think so is the good thing instead it shoudl completely turn of the animation when select the animation off in quickswitch setting , for omarchy setting animation off , it already turns off ,which is correct behaviour .
 
 4. we need to show the things like theme , background , and some of the essential things which i think people would require to have there .
@@ -23,6 +23,8 @@ Original request
 15. Need to add shortcut selection: primary and secondary for the quick switch.
 16. When I add a new window with Control Enter, then Quick Switch should be removed, but it isn't getting removed, so add that as well.
 17. Need to add transparency or glass morphism, such kind of theme, into this as well.
+18. I am thinking to add something called auto take text size because in Omarchy it gives changing your text size, so take it from that.
+
 
 My understanding, in proposed priority order
 --------------------------------------------

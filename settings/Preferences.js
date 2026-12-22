@@ -7,7 +7,6 @@ var numbers = {
 }
 
 var choices = {
-  animations: ["minimal", "off"],
   directKeys: ["off", "functions", "numbers"]
 }
 

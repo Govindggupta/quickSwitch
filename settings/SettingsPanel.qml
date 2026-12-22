@@ -18,13 +18,13 @@ OverlayWindow {
   signal dismissed()
 
   shown: true
-  WlrLayershell.namespace: "quickswitch-settings"
+  WlrLayershell.namespace: "omarchy-keyboard-panel"
 
   Commons.Translations { id: strings; directory: Qt.resolvedUrl("i18n") }
 
   readonly property var pages: [
     { id: "general", glyph: "󰒓", keys: ["currentOnly", "activeMonitor", "systemEnabled", "limit"] },
-    { id: "appearance", glyph: "󰏘", keys: ["widthPercent", "fontSize", "iconSize", "animations", "workspaceNumbers", "showOriginal", "showExecutable"] },
+    { id: "appearance", glyph: "󰏘", keys: ["widthPercent", "fontSize", "iconSize", "workspaceNumbers", "showOriginal", "showExecutable"] },
     { id: "behavior", glyph: "󰍉", keys: ["fuzzy", "relevance", "instant", "delayMs", "directKeys"] },
     { id: "web", glyph: "󰖟", keys: ["webEnabled", "providers"] },
     { id: "shortcuts", glyph: "󰌌", keys: ["bindings"] }
@@ -57,7 +57,6 @@ OverlayWindow {
   }
 
   function navigate(id) {
-    if (id === "animations") id = "appearance"
     if (id === "search") id = "behavior"
     page = pages.some(p => p.id === id) ? id : "general"
     search.clear()
@@ -143,14 +142,11 @@ OverlayWindow {
 
         Repeater {
           model: panel.pages
-          delegate: Button {
+          delegate: SettingButton {
             required property var modelData
             Layout.fillWidth: true
-            leftAlign: true
-            focusable: true
             selected: !panel.query && panel.page === modelData.id
-            iconText: modelData.glyph
-            text: strings.t(modelData.id)
+            text: modelData.glyph + "  " + strings.t(modelData.id)
             onClicked: panel.navigate(modelData.id)
           }
         }
@@ -184,9 +180,8 @@ OverlayWindow {
             font.pixelSize: Style.font.title
             font.bold: true
           }
-          Button {
+          SettingButton {
             text: strings.t("close")
-            focusable: true
             onClicked: panel.dismissed()
           }
         }
@@ -199,7 +194,9 @@ OverlayWindow {
           boundsBehavior: Flickable.StopAtBounds
           contentWidth: width
           contentHeight: content.implicitHeight
-          Controls.ScrollBar.vertical: Controls.ScrollBar {}
+          Controls.ScrollBar.vertical: Controls.ScrollBar {
+            policy: size < 1 ? Controls.ScrollBar.AlwaysOn : Controls.ScrollBar.AlwaysOff
+          }
 
           Connections {
             target: content.Window.window
@@ -238,11 +235,13 @@ OverlayWindow {
 
                 Component {
                   id: flag
-                  Toggle {
-                    label: strings.t(row.key)
+                  SettingButton {
+                    checkable: true
+                    bordered: true
+                    text: strings.t(row.key)
                     description: strings.t(row.key + ".help", "")
                     checked: panel.options[row.key]
-                    onClicked: panel.edited(row.key, !checked)
+                    onClicked: panel.edited(row.key, checked)
                   }
                 }
 
@@ -270,10 +269,28 @@ OverlayWindow {
                       }
                       Component {
                         id: choice
-                        ButtonGroup {
-                          options: Preferences.choices[row.key].map(v => ({value: v, label: strings.t(v)}))
-                          value: panel.options[row.key]
-                          onChanged: v => panel.edited(row.key, v)
+                        Row {
+                          spacing: Style.spacing.md
+                          Repeater {
+                            id: buttons
+                            model: Preferences.choices[row.key]
+                            delegate: SettingButton {
+                              required property string modelData
+                              required property int index
+                              text: strings.t(modelData)
+                              selected: panel.options[row.key] === modelData
+                              bordered: true
+                              activeFocusOnTab: selected
+                              onClicked: panel.edited(row.key, modelData)
+                              Keys.onPressed: event => {
+                                const key = Util.readingKey(event, true)
+                                if (key !== Qt.Key_Left && key !== Qt.Key_Right) return
+                                const next = index + (key === Qt.Key_Left ? -1 : 1)
+                                buttons.itemAt(next)?.forceActiveFocus()
+                                event.accepted = true
+                              }
+                            }
+                          }
                         }
                       }
                     }

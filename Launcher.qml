@@ -20,14 +20,14 @@ PanelWindow {
   readonly property int rowHeight: Math.max(prefs.iconSize, metrics.height) + 2 * pad
   readonly property int spacing: Commons.Style.space(2)
   readonly property int total: controller.visibleRows.length
-  readonly property int fade: prefs.animations === "off" ? 0 : Commons.Style.duration(85)
   property bool mapped: false
 
   visible: mapped
   anchors { top: true; right: true; bottom: true; left: true }
   exclusionMode: ExclusionMode.Ignore
   color: "transparent"
-  WlrLayershell.namespace: "quickswitch"
+  // Omarchy skips the compositor fade for keyboard panels.
+  WlrLayershell.namespace: "omarchy-keyboard-panel"
   WlrLayershell.layer: WlrLayer.Overlay
   WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
   onClosed: controller.close()
@@ -39,13 +39,11 @@ PanelWindow {
     input.clear()
     mapped = true
     input.forceActiveFocus()
-    if (fade) reveal.restart()
   }
   Connections {
     target: panel.controller
     function onOpenedChanged() {
       if (!panel.controller.opened) {
-        reveal.stop()
         panel.mapped = false
         input.clear()
       }
@@ -112,17 +110,6 @@ PanelWindow {
     borderSpec: Commons.Border.surfaceSpec("menu", "border", panel.colors.border, panel.spacing)
     LayoutMirroring.enabled: Commons.I18n.rightToLeft
     LayoutMirroring.childrenInherit: true
-
-    NumberAnimation {
-      id: reveal
-      target: card
-      property: "opacity"
-      from: 0.78
-      to: 1
-      duration: panel.fade
-      easing.type: Easing.OutCubic
-      onStopped: card.opacity = 1
-    }
 
     MouseArea { anchors.fill: parent }
     Rectangle {

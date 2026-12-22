@@ -52,13 +52,11 @@ Press Enter immediately after opening to return to the previous window if one is
 
 ## Configure
 
-The graphical controls and these commands share `~/.config/omarchy/quickswitch.json`. Omarchy controls theme colours and can disable motion globally.
+The graphical controls and these commands share `~/.config/omarchy/quickswitch.json`. QuickSwitch follows the current Omarchy theme.
 
 ```sh
 omarchy-shell quickswitch openSettings
-omarchy-shell quickswitch openSettingsPage animations
-omarchy-shell quickswitch setAnimations off
-omarchy-shell quickswitch setAnimations minimal
+omarchy-shell quickswitch openSettingsPage appearance
 omarchy-shell quickswitch setFuzzy true
 omarchy-shell quickswitch setFuzzy false
 ```

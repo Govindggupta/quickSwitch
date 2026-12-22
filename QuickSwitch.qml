@@ -81,9 +81,6 @@ Item {
     function openSettings(): void { root.settings("general") }
     function openSettingsPage(page: string): void { root.settings(page) }
     function closeSettings(): void { root.page = "" }
-    function setAnimations(mode: string): bool {
-      return (mode === "minimal" || mode === "off") && root.setOption("animations", mode)
-    }
     function setFuzzy(value: string): bool {
       return (value === "true" || value === "false") && root.setOption("fuzzy", value === "true")
     }

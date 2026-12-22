@@ -57,10 +57,9 @@ Column {
     opacity: 0.8
   }
 
-  Button {
+  SettingButton {
     visible: !list.editing && list.providers.length < Preferences.maxProviders
     text: list.catalog.t("add")
-    focusable: true
     bordered: true
     onClicked: list.start(list.providers.length)
   }
@@ -89,25 +88,22 @@ Column {
     }
     RowLayout {
       width: parent.width
-      Button {
+      SettingButton {
         text: list.catalog.t("save")
         enabled: !list.error
         selected: enabled
         opacity: enabled ? 1 : 0.5
-        focusable: true
         onClicked: list.save(list.draft)
       }
-      Button {
+      SettingButton {
         text: list.catalog.t("cancel")
-        focusable: true
         onClicked: list.cancel()
       }
       Item { Layout.fillWidth: true }
-      Button {
+      SettingButton {
         visible: list.editIndex < list.providers.length
         text: list.catalog.t("remove")
         foreground: Commons.Color.urgent
-        focusable: true
         onClicked: list.save(null)
       }
     }
@@ -132,20 +128,17 @@ Column {
         Layout.fillWidth: true
         text: row.modelData.title
       }
-      Button {
+      SettingButton {
         text: list.catalog.t("edit")
-        focusable: true
         onClicked: list.start(row.index)
       }
-      ToggleSwitch {
+      SettingButton {
+        checkable: true
         checked: row.modelData.enabled
-        activeFocusOnTab: true
-        hasCursor: activeFocus
-        Keys.onSpacePressed: toggled()
-        Keys.onReturnPressed: toggled()
-        onToggled: {
+        Accessible.name: row.modelData.title
+        onClicked: {
           var next = list.providers.slice()
-          next[row.index] = Object.assign({}, row.modelData, { enabled: !checked })
+          next[row.index] = Object.assign({}, row.modelData, { enabled: checked })
           list.saved(next)
         }
       }

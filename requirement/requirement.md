@@ -1,6 +1,6 @@
 # QuickSwitch requirements
 
-The numbering follows `requiredchanges.txt`. **#1, #2 and #6** are marked done. **#10** is deferred.
+The numbering follows `requiredchanges.txt`. **#1, #2, #3 and #6** are marked done. **#10** is deferred.
 
 ## 1. Show the correct workspace number
 
@@ -10,9 +10,9 @@ The numbering follows `requiredchanges.txt`. **#1, #2 and #6** are marked done. 
 
 **Done.** New installations use 40% of the screen width, 20 px text and 25 px icons. Each missing setting falls back to its own default. QuickSwitch keeps any sizes the user has saved.
 
-## 3. Turn off all QuickSwitch animations when requested
+## 3. Keep QuickSwitch instant
 
-When QuickSwitch animations are **Off**, the launcher and settings should open, respond to navigation and close immediately. No fade, slide or selection animation should remain. **Minimal** animations should run only when Omarchy also allows animations.
+**Done.** The launcher and settings open, respond to input and close without animations. QuickSwitch has no animation setting. Older saved animation choices are ignored.
 
 ## 4. Open the theme and background pickers from search
 

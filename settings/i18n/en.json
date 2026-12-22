@@ -17,8 +17,6 @@
   "widthPercent": "Screen width (%)",
   "fontSize": "Text size (px)",
   "iconSize": "Icon size (px, 0 to hide)",
-  "animations": "Animations",
-  "minimal": "Minimal",
   "off": "Off",
   "workspaceNumbers": "Show workspace numbers",
   "showOriginal": "Show original application names",
