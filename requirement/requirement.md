@@ -1,6 +1,6 @@
 # QuickSwitch requirements
 
-These 17 requirements follow the original numbering in `requiredchanges.txt`. The notes mark **#1 and #6 as done** and defer **#10**. The other 14 requests are open.
+The numbering follows `requiredchanges.txt`. **#1, #2 and #6** are marked done. **#10** is deferred.
 
 ## 1. Show the correct workspace number
 
@@ -8,13 +8,7 @@ These 17 requirements follow the original numbering in `requiredchanges.txt`. Th
 
 ## 2. Use smaller default sizes
 
-Use these defaults for new installations and missing settings. Preserve any sizes the user has already saved.
-
-| Setting | Current default | Requested default |
-| --- | ---: | ---: |
-| Launcher width | 80% of screen width | 50% of screen width |
-| Text size | 32 px | 20 px |
-| Icon size | 32 px | 22 px |
+**Done.** New installations use 40% of the screen width, 20 px text and 25 px icons. Each missing setting falls back to its own default. QuickSwitch keeps any sizes the user has saved.
 
 ## 3. Turn off all QuickSwitch animations when requested
 

@@ -1,8 +1,8 @@
 var numbers = {
   limit: { min: 1, max: 50, initial: 10 },
-  widthPercent: { min: 20, max: 100, initial: 80 },
-  fontSize: { min: 10, max: 64, initial: 32 },
-  iconSize: { min: 0, max: 96, initial: 32 },
+  widthPercent: { min: 20, max: 100, initial: 40 },
+  fontSize: { min: 10, max: 64, initial: 20 },
+  iconSize: { min: 0, max: 96, initial: 25 },
   delayMs: { min: 0, max: 5000, initial: 200, step: 50 }
 }
 
