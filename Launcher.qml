@@ -190,6 +190,7 @@ PanelWindow {
         required property var modelData
         required property int index
         readonly property bool selected: panel.controller.cursor === index
+        readonly property bool omarchy: modelData.type === "omarchy"
         readonly property color ink: selected ? panel.accentText : panel.colors.text
         width: results.width
         height: panel.rowHeight
@@ -215,7 +216,20 @@ PanelWindow {
             sourceSize.width: panel.prefs.iconSize
             sourceSize.height: panel.prefs.iconSize
             readonly property bool systemIcon: result.modelData.type === "system"
-            source: panel.library && visible && !systemIcon ? panel.library.iconSource(result.modelData.icon) : ""
+            source: panel.library && visible && !systemIcon && !result.omarchy
+              ? panel.library.iconSource(result.modelData.icon) : ""
+
+            Loader {
+              anchors.fill: parent
+              active: parent.visible && result.omarchy
+              sourceComponent: OpticalGlyph {
+                text: result.modelData.icon
+                fontFamily: input.font.family
+                fontSize: panel.prefs.iconSize
+                paintedSize: panel.prefs.iconSize
+                color: result.ink
+              }
+            }
 
             Loader {
               anchors.fill: parent
@@ -271,6 +285,17 @@ PanelWindow {
                 font.underline: modelData.match
               }
             }
+          }
+          Text {
+            visible: result.omarchy
+            Layout.maximumWidth: result.width * 0.25
+            textFormat: Text.PlainText
+            text: panel.translations.t("omarchy")
+            font.family: input.font.family
+            font.pixelSize: Math.round(panel.prefs.fontSize * 0.8)
+            color: result.ink
+            opacity: 0.8
+            elide: Text.ElideRight
           }
           Text {
             textFormat: Text.PlainText

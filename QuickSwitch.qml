@@ -113,16 +113,54 @@ Item {
       action("reboot", "system-reboot", ["omarchy-system", "reboot"], "reboot", true),
       action("shutdown", "system-shutdown", ["omarchy-system", "shutdown"], "shutdown power off", true)
     )
-    for (const route of ["setup", "setup.default", "setup.network", "setup.keyboard",
-                         "setup.region", "setup.plugin", "setup.security", "setup.config"])
-      rows.push(action(route, "preferences-system", ["omarchy-menu", "summon", route], "settings setup"))
     return rows
   }
+
+  function destination(id, icon, aliases, argv) {
+    const keywords = id.startsWith("setup.") ? "omarchy settings setup" : "omarchy"
+    return { type: "omarchy", id, icon, label: strings.t(id), keywords, aliases: aliases.split(" "),
+      argv: argv || ["omarchy-menu", "summon", id] }
+  }
+
+  function panelCommand(plugin, payload) {
+    return ["omarchy-shell", "shell", "summon", "omarchy." + plugin, JSON.stringify(payload || {})]
+  }
+
+  readonly property var omarchyRows: [
+    destination("apps", "󰀻", "app applications", ["bash", "-c",
+      "omarchy-shell omarchy.dock apps || omarchy-shell omadock apps"]),
+    destination("appearance", "󰏘", "style theme background"),
+    destination("trigger", "󱓞", "actions"),
+    destination("setup", "", "settings"),
+    destination("install", "󰉉", "packages"),
+    destination("remove", "󰭌", "uninstall"),
+    destination("update", "", "refresh"),
+    destination("learn", "󰧑", "help manual"),
+    destination("system", "", "power menu"),
+
+    destination("theme", "󰸌", "themes colors", panelCommand("image-picker", { source: "themes" })),
+    destination("background", "", "wallpaper backgrounds", panelCommand("image-picker", { source: "backgrounds" })),
+    destination("display", "󰍹", "monitor resolution brightness", panelCommand("monitor")),
+    destination("audio", "󰕾", "sound volume", panelCommand("audio")),
+    destination("bluetooth", "󰂯", "bt", panelCommand("bluetooth")),
+    destination("wifi", "󰖩", "wifi wireless internet", panelCommand("network")),
+    destination("clipboard", "󰅇", "clipboard paste", panelCommand("clipboard")),
+    destination("keybindings", "", "shortcuts hotkeys", panelCommand("menu", { mode: "keybindings" })),
+
+    destination("setup.default", "", "default defaults"),
+    destination("setup.network", "󰛳", "network dns hostname"),
+    destination("setup.keyboard", "", "keyboard"),
+    destination("setup.region", "󰇧", "region language"),
+    destination("setup.plugin", "󰐱", "plugin"),
+    destination("setup.security", "", "security"),
+    destination("setup.config", "", "config")
+  ]
 
   readonly property var request: opened && options.webEnabled ? Search.webRequest(query, options.providers) : null
   readonly property var results: {
     if (!opened) return []
     const rows = catalog.windows.concat(catalog.applications.rows, systemRows)
+    if (options.systemEnabled && query.trim()) rows.push(...omarchyRows)
     if (request) rows.push({ type: "web", id: "web:" + request.provider.keyword, icon: "web-browser",
       label: strings.t("web").arg(request.provider.title).arg(request.query), url: request.url })
     // The extra result prevents a one-row display limit from triggering instant activation.

@@ -52,6 +52,14 @@ The script checks for shortcut conflicts and saves a backup next to `~/.config/h
 
 Press Enter immediately after opening to return to the previous window if one is available. Type several words to narrow the list. Search with `gh omarchy` or `ddg quickshell` to open a web query in the default browser. Only activating the web result sends the query to the browser.
 
+### Omarchy menus
+
+Type `omarchy` to find Apps, Appearance, Trigger, Setup, Install, Remove, Update, Learn and System. Install, Remove and Update open their menus. You choose what to change there.
+
+Search directly for **Theme**, **Background** (`wallpaper`), **Plugins**, **Display** (`monitor`), **Audio** (`sound`), **Bluetooth**, **Wi-Fi** (`wifi`), **Clipboard History** or **Keybindings** (`shortcuts`). Press Enter on the result marked **Omarchy**. Matching windows still come first.
+
+These results appear only when you type. To hide them and the power actions, go to **General** in QuickSwitch settings (Ctrl+,) and turn off **Include system actions and Omarchy menus**.
+
 ## Configure
 
 The graphical controls and these commands share `~/.config/omarchy/quickswitch.json`. QuickSwitch follows the current Omarchy theme.
