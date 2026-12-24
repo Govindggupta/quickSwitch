@@ -20,15 +20,16 @@ if path.is_symlink() or not path.is_file():
 block = b'''
 -- BEGIN QuickSwitch
 o.rebind("SUPER + SPACE", "QuickSwitch", hl.dsp.global("quickswitch:toggle"))
-o.bind("SUPER + ALT + W", "Omarchy menu", { menu = "root" })
+o.bind("SUPER + Z", "Omarchy menu", { menu = "root" })
 -- END QuickSwitch
 '''
+legacy = block.replace(b"SUPER + Z", b"SUPER + ALT + W")
 original = path.read_bytes()
-installed = block in original
-outside = original.replace(block, b"", 1)
+installed = next((candidate for candidate in (block, legacy) if candidate in original), None)
+outside = original.replace(installed, b"", 1) if installed else original
 if any(marker in outside for marker in (b"-- BEGIN QuickSwitch", b"-- END QuickSwitch", b"quickswitch:toggle")):
     raise SystemExit("Found edited or duplicate QuickSwitch bindings. Review bindings.lua manually.")
-if installed != args.restore:
+if installed == (None if args.restore else block):
     print("QuickSwitch bindings already present." if installed else "No QuickSwitch bindings to remove.")
     raise SystemExit(0)
 
@@ -53,16 +54,19 @@ else:
             continue
         key = bind["key"].upper()
         code = bind.get("keycode")
-        if bind["modmask"] == 72 and (key == "W" or code == 25):
-            raise SystemExit("Super+Alt+W is already assigned.")
+        if bind["modmask"] == 64 and (key == "Z" or code == 52):
+            raise SystemExit("Super+Z is already assigned.")
         if bind["modmask"] == 64 and (key == "SPACE" or code == 65):
+            if installed == legacy and bind.get("description") == "QuickSwitch" and not code:
+                continue
             if bind.get("description") != "Omarchy menu" or code:
                 raise SystemExit("Super+Space has a custom binding.")
-    updated = original + block
+    updated = original.replace(legacy, block, 1) if installed else original + block
 
 if args.dry_run:
-    print("Would remove" if args.restore else "Would append", "this block in", path)
-    print(block.decode(), end="")
+    action = "remove" if args.restore else "upgrade to" if installed else "append"
+    print("Would", action, "this block in", path)
+    print((installed if args.restore else block).decode(), end="")
     raise SystemExit(0)
 
 with tempfile.NamedTemporaryFile(dir=path.parent, prefix="bindings.lua.quickswitch.", suffix=".bak", delete=False) as backup:

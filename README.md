@@ -25,14 +25,16 @@ If you installed the early local build with ID `quickswitch`, disable it first w
 
 ## Set up keyboard shortcuts
 
-Preview the optional change, then run the second command to apply it.
+The optional setup script assigns **Super+Space** to QuickSwitch and **Super+Z** to the Omarchy menu. If you used an earlier version, rerun the script to move the menu from **Super+Alt+W** to **Super+Z**.
+
+Preview the change, then run the second command to apply it.
 
 ```sh
 bash ~/.config/omarchy/plugins/io.github.govindggupta.quickswitch/scripts/setup-bindings.sh --dry-run
 bash ~/.config/omarchy/plugins/io.github.govindggupta.quickswitch/scripts/setup-bindings.sh
 ```
 
-The helper saves a backup next to `~/.config/hypr/bindings.lua`. It binds **Super+Space** to QuickSwitch and **Super+Alt+W** to the Omarchy menu. Run `hyprctl reload` if changes do not apply automatically. Custom installations can bind `hl.dsp.global("quickswitch:toggle")` directly.
+The script checks for shortcut conflicts and saves a backup next to `~/.config/hypr/bindings.lua` before editing it. Run `hyprctl reload` if changes do not apply automatically. Custom installations can bind `hl.dsp.global("quickswitch:toggle")` directly.
 
 ## Use QuickSwitch
 

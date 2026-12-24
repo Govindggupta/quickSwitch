@@ -31,7 +31,8 @@ OverlayWindow {
   ]
 
   readonly property var shortcuts: [
-    ["Super+Space", "toggle"], ["↑ / ↓", "navigate"], ["Tab / Shift+Tab", "cycle"],
+    ["Super+Space", "toggle"], ["Super+Z", "menu"],
+    ["↑ / ↓", "navigate"], ["Tab / Shift+Tab", "cycle"],
     ["Ctrl+N / Ctrl+P", "cycle"], ["Enter / Ctrl+J", "activate"], ["Ctrl+Enter", "launch"],
     ["Shift+Enter", "bring"], ["Ctrl+W", "workspace"], ["Ctrl+,", "settings"], ["Esc", "cancel"]
   ]
