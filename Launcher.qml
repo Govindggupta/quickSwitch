@@ -19,7 +19,7 @@ PanelWindow {
   readonly property var prefs: controller.options
   readonly property var colors: Commons.Color.menu
   readonly property color accent: Commons.Color.accent
-  readonly property color accentText: "white"
+  readonly property color selection: Commons.Util.alpha(accent, 0.6)
   readonly property color divider: Commons.Util.alpha(colors.text, 0.26)
   readonly property int pad: Math.max(6, Math.round(prefs.fontSize * 0.4))
   readonly property int rowHeight: Math.ceil(Math.max(prefs.iconSize, metrics.height) + 2.5 * pad)
@@ -107,6 +107,8 @@ PanelWindow {
 
   Rectangle {
     id: card
+    readonly property bool focused: Window.active
+    onFocusedChanged: if (!focused && panel.mapped) panel.controller.checkSession()
     width: Math.round(panel.width * panel.prefs.widthPercent / 100)
     anchors.horizontalCenter: parent.horizontalCenter
     y: Math.min(Commons.Style.space(100), Math.round(panel.height * 0.12))
@@ -139,7 +141,7 @@ PanelWindow {
         verticalAlignment: TextInput.AlignVCenter
         color: panel.colors.text
         selectionColor: panel.accent
-        selectedTextColor: panel.accentText
+        selectedTextColor: panel.colors.text
         font.family: Commons.Style.font.menuFamily
         font.pixelSize: panel.prefs.fontSize
         font.bold: true
@@ -191,12 +193,12 @@ PanelWindow {
         required property int index
         readonly property bool selected: panel.controller.cursor === index
         readonly property bool omarchy: modelData.type === "omarchy"
-        readonly property color ink: selected ? panel.accentText : panel.colors.text
+        readonly property color ink: panel.colors.text
         width: results.width
         height: panel.rowHeight
         bottomLeftRadius: index === panel.total - 1 ? card.radius - panel.spacing : 0
         bottomRightRadius: bottomLeftRadius
-        color: selected ? Commons.Util.alpha(panel.accent, 0.6):
+        color: selected ? panel.selection :
                pointer.containsMouse ? Commons.Util.alpha(panel.colors.text, 0.2) : "transparent"
         Rectangle {
           width: parent.width
@@ -236,7 +238,7 @@ PanelWindow {
               active: parent.visible && parent.systemIcon
               sourceComponent: Shape {
                 ShapePath {
-                  strokeColor: "white"
+                  strokeColor: result.ink
                   strokeWidth: 2
                   fillColor: "transparent"
                   capStyle: ShapePath.RoundCap
@@ -278,7 +280,7 @@ PanelWindow {
                 required property var modelData
                 textFormat: Text.PlainText
                 text: modelData.text
-                color: modelData.match && !result.selected ? panel.colors.selectedText : result.ink
+                color: modelData.match ? panel.colors.selectedText : result.ink
                 font.family: input.font.family
                 font.pixelSize: input.font.pixelSize
                 font.bold: true

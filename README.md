@@ -11,7 +11,7 @@ A keyboard launcher for [Omarchy](https://omarchy.org) that puts **open windows 
 
 ## Quick start
 
-You'll need Git and an Omarchy installation with Quickshell, menu plugins and Hyprland Lua bindings. Plugins run with your desktop permissions, so review the code before enabling QuickSwitch.
+You'll need Git and an Omarchy installation with Quickshell, menu plugins, Hyprland Lua bindings and the `omarchy-hyprland-session-locked` helper. QuickSwitch checks the session before opening and stays closed if it cannot verify that the desktop is unlocked. Plugins run with your desktop permissions, so review the code before enabling QuickSwitch.
 
 ```sh
 omarchy plugin add https://github.com/Govindggupta/quickSwitch.git --enable
@@ -151,10 +151,15 @@ omarchy plugin remove io.github.govindggupta.quickswitch
 <details>
 <summary>Reload changes from a local checkout</summary>
 
-Run these commands from the project root in an Omarchy session.
+Run the validator from the project root in an Omarchy session. It checks the manifest and translation files, then runs Qt 6 `qmllint` against the installed Omarchy modules. It reports known Qt metadata warnings separately and fails on unexpected warnings or errors.
 
 ```sh
-omarchy plugin validate .
+./scripts/validate.sh
+```
+
+To apply local changes, run the reload script.
+
+```sh
 ./scripts/reload.sh
 ```
 

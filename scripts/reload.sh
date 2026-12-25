@@ -8,7 +8,7 @@ fail() {
   exit 1
 }
 
-omarchy plugin validate "$PWD"
+./scripts/validate.sh
 project_id=$(jq -er .id manifest.json)
 id=$(omarchy plugin list --json | jq -er --arg id "$project_id" '
   [.[] | select(.enabled and (.id == $id or .id == "quickswitch")) | .id]
@@ -17,22 +17,13 @@ target="$HOME/.config/omarchy/plugins/$id"
 omarchy plugin validate "$target"
 [[ $(jq -er .id "$target/manifest.json") == "$id" ]] || fail "Unexpected plugin ID in $target."
 
-# Resolve qs.Commons and qs.Ui from the same shell that loads the plugin.
-work=$(mktemp -d)
-trap 'rm -rf -- "$work"' EXIT
-ln -s "$OMARCHY_PATH/shell" "$work/qs"
-code=(*.qml settings/*.qml logic/Search.js settings/Preferences.js)
-/usr/lib/qt6/bin/qmllint -I "$work" -W 0 --uncreatable-type disable --unresolved-type disable \
-  --import disable --missing-property disable --unused-imports disable "${code[@]}" ||
-  fail "QuickSwitch failed validation. No files were copied."
-
 # The early local build has a different manifest ID. Keep the installed manifest.
-files=("${code[@]}" i18n/*.json settings/i18n/*.json original-names.sh scripts/{setup,restore}-bindings.sh)
+files=(*.qml settings/*.qml logic/Search.js settings/Preferences.js i18n/*.json settings/i18n/*.json original-names.sh scripts/{setup,restore}-bindings.sh)
 for file in "${files[@]}"; do
   [[ -f $file ]] || fail "Missing QuickSwitch file: $file"
 done
-if omarchy-hyprland-session-locked; then
-  fail "Unlock the session before reloading QuickSwitch."
+if omarchy-hyprland-session-locked || [[ $? != 1 ]]; then
+  fail "Cannot confirm the session is unlocked. QuickSwitch was not reloaded."
 fi
 mkdir -p "$target"/{logic,i18n,settings/i18n,scripts}
 for file in "${files[@]}"; do

@@ -16,6 +16,7 @@ OverlayWindow {
   property string initialPage: "general"
   signal edited(string key, var value)
   signal dismissed()
+  signal focusLost()
 
   shown: true
   WlrLayershell.namespace: "omarchy-keyboard-panel"
@@ -92,6 +93,8 @@ OverlayWindow {
 
   Rectangle {
     anchors.fill: parent
+    readonly property bool focused: Window.active
+    onFocusedChanged: if (!focused && panel.shown && !panel.remapping) panel.focusLost()
     color: Commons.Color.menu.scrim
     MouseArea {
       anchors.fill: parent

@@ -42,8 +42,50 @@ Item {
     return config.save(Preferences.normalize(next))
   }
 
+  // Menu plugins do not always receive the shell's live sessionLocked flag.
+  Process {
+    id: lockCheck
+    property var destination: null // Empty string opens the launcher, otherwise a settings page.
+    property bool recheck: false
+    command: ["timeout", "1", "omarchy-hyprland-session-locked"]
+    onExited: (code, status) => {
+      // Only a normal exit with code 1 means the compositor is unlocked.
+      if (root.locked || status !== 0 || code !== 1) {
+        recheck = false
+        root.close()
+        root.page = ""
+        return
+      }
+      if (recheck) {
+        recheck = false
+        running = true
+        return
+      }
+      const target = destination
+      destination = null
+      if (target === null) return
+      if (target) root.page = target
+      else root.showLauncher()
+    }
+  }
+
+  function checkSession() {
+    instant.stop()
+    if (lockCheck.running) lockCheck.recheck = true
+    else lockCheck.running = true
+  }
+
+  function requestOpen(target) {
+    if (locked) return
+    lockCheck.destination = target
+    checkSession()
+  }
+
   function open(payloadJson) {
-    if (locked || opened) return
+    if (!opened) requestOpen("")
+  }
+
+  function showLauncher() {
     page = ""
     localOnly = options.currentOnly
     query = ""
@@ -52,6 +94,7 @@ Item {
     launcher.begin()
   }
   function close() {
+    lockCheck.destination = null
     instant.stop()
     pendingAction = null
     opened = false
@@ -59,14 +102,15 @@ Item {
     cursor = 0
   }
   function toggle() {
-    if (page) page = ""
-    else if (opened) close()
-    else open("{}")
+    if (opened || page || lockCheck.destination !== null) {
+      close()
+      page = ""
+    } else open("{}")
   }
   function settings(initial) {
     if (locked) return
     close()
-    page = initial || "general"
+    requestOpen(initial || "general")
   }
 
   GlobalShortcut {
@@ -80,7 +124,10 @@ Item {
     function toggle(): void { root.toggle() }
     function openSettings(): void { root.settings("general") }
     function openSettingsPage(page: string): void { root.settings(page) }
-    function closeSettings(): void { root.page = "" }
+    function closeSettings(): void {
+      if (lockCheck.destination) lockCheck.destination = null
+      root.page = ""
+    }
     function setFuzzy(value: string): bool {
       return (value === "true" || value === "false") && root.setOption("fuzzy", value === "true")
     }
@@ -92,6 +139,7 @@ Item {
       options: root.options
       initialPage: root.page
       onEdited: (key, value) => root.setOption(key, value)
+      onFocusLost: root.checkSession()
       onDismissed: root.page = ""
     }
   }
