@@ -2,6 +2,9 @@
 
 A keyboard launcher for [Omarchy](https://omarchy.org) that puts **open windows first**. Find a window by title, launch an app, or open an Omarchy menu from the same search box.
 
+[![Version](https://img.shields.io/badge/version-v0.1.0-blue?style=flat-square)](manifest.json)
+[![License](https://img.shields.io/badge/license-MIT-blue?style=flat-square)](LICENSE)
+
 [Quick start](#quick-start) · [Features](#features) · [Settings](#settings) · [Keyboard shortcuts](#keyboard-shortcuts) · [Update or remove](#update-or-remove)
 
 ![QuickSwitch on Tokyo Night with eight windows, row shortcuts on the left and workspace numbers on the right](preview.png)
